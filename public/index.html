@@ -1,1 +1,145 @@
 
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>فهد المحيش | تقديم الطلبات</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a href="/" class="brand">
+    <span class="brand-logo">F</span>
+    <span>فهد المحيش</span>
+  </a>
+  <button id="adminOpen" class="settings-button">
+    <span>⚙</span> الإدارة
+  </button>
+</header>
+
+<main class="container">
+
+  <section id="visitorPage" class="panel">
+    <div class="hero">
+      <span class="hero-icon">✦</span>
+      <p class="eyebrow">FAHAD ALMUHAYSH</p>
+      <h1>تقديم طلب جديد</h1>
+      <p>يرجى تعبئة البيانات التالية وإرسال طلبك للمراجعة.</p>
+    </div>
+
+    <form id="requestForm">
+      <label for="visitorName">اسمك</label>
+      <input id="visitorName" name="name"
+        placeholder="اكتب اسمك الكامل" required maxlength="100">
+
+      <label for="visitorPhone">رقم جوالك</label>
+      <input id="visitorPhone" name="phone"
+        type="tel" placeholder="05xxxxxxxx"
+        required maxlength="25">
+
+      <button type="submit" class="primary-button">
+        إرسال الطلب
+      </button>
+
+      <p id="requestMessage" class="message" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="loginPage" class="panel hidden">
+    <div class="hero">
+      <span class="hero-icon">🔐</span>
+      <h1>دخول الإدارة</h1>
+      <p>هذه الصفحة مخصصة لصاحب الموقع فقط.</p>
+    </div>
+
+    <form id="loginForm">
+      <label for="adminUsername">اسم المستخدم</label>
+      <input id="adminUsername" autocomplete="username"
+        required placeholder="اسم المستخدم">
+
+      <label for="adminPassword">كلمة المرور</label>
+      <input id="adminPassword" type="password"
+        autocomplete="current-password" required
+        placeholder="كلمة المرور">
+
+      <button class="primary-button" type="submit">تسجيل الدخول</button>
+      <button class="secondary-button" type="button" id="backHome">
+        رجوع
+      </button>
+      <p id="loginMessage" class="message" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section id="dashboardPage" class="hidden">
+
+    <div class="dashboard-heading">
+      <div>
+        <p class="eyebrow">ADMIN DASHBOARD</p>
+        <h1>لوحة التحكم</h1>
+        <p>مرحباً بك في إدارة موقع فهد المحيش.</p>
+      </div>
+      <button id="logoutButton" class="secondary-button">
+        تسجيل الخروج
+      </button>
+    </div>
+
+    <nav class="dashboard-tabs">
+      <button class="tab active" data-tab="requestsSection">الطلبات</button>
+      <button class="tab" data-tab="settingsSection">معلوماتي</button>
+    </nav>
+
+    <section id="requestsSection" class="dashboard-section">
+      <div class="section-heading">
+        <h2>الطلبات الواردة</h2>
+        <button id="refreshRequests" class="secondary-button">تحديث</button>
+      </div>
+      <div id="requestsList" class="requests-list">
+        <p>جاري تحميل الطلبات...</p>
+      </div>
+    </section>
+
+    <section id="settingsSection" class="dashboard-section hidden">
+      <h2>معلومات التواصل</h2>
+      <p>تُستخدم هذه المعلومات عند قبول الطلبات.</p>
+
+      <form id="settingsForm">
+        <label for="ownerPhone">رقمي</label>
+        <input id="ownerPhone" name="owner_phone"
+          placeholder="رقم الجوال">
+
+        <label for="roblox">حساب Roblox</label>
+        <input id="roblox" name="roblox" placeholder="اسم الحساب">
+
+        <label for="tiktok">حساب TikTok</label>
+        <input id="tiktok" name="tiktok" placeholder="اسم الحساب">
+
+        <label for="snapchat">حساب Snapchat</label>
+        <input id="snapchat" name="snapchat" placeholder="اسم الحساب">
+
+        <label for="acceptMessage">رسالة القبول</label>
+        <textarea id="acceptMessage" name="message" rows="4"
+          placeholder="رسالة الترحيب"></textarea>
+
+        <button type="submit" class="primary-button">
+          حفظ المعلومات
+        </button>
+        <p id="settingsMessage" class="message"
+          aria-live="polite"></p>
+      </form>
+    </section>
+
+  </section>
+
+</main>
+
+<footer>
+  <p>جميع الحقوق محفوظة © فهد المحيش</p>
+</footer>
+
+<script src="/app.js" defer></script>
+</body>
+</html>
