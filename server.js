@@ -1,9 +1,8 @@
 
-
 const express = require("express");
 const path = require("path");
+const fs = require("fs");
 const Database = require("better-sqlite3");
-const bcrypt = require("bcryptjs");
 const session = require("express-session");
 const SQLiteStore = require("connect-sqlite3")(session);
 const helmet = require("helmet");
@@ -12,7 +11,6 @@ const app = express();
 const PORT = process.env.PORT || 10000;
 
 const DATA_DIR = process.env.DATA_DIR || "./data";
-const fs = require("fs");
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const db = new Database(path.join(DATA_DIR, "fahad.sqlite"));
@@ -42,8 +40,9 @@ const defaults = {
 };
 
 for (const [key, value] of Object.entries(defaults)) {
-  db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)")
-    .run(key, value);
+  db.prepare(
+    "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)"
+  ).run(key, value);
 }
 
 app.use(helmet({
@@ -118,22 +117,23 @@ app.post("/api/requests", (req, res) => {
 });
 
 // تسجيل دخول الإدارة
-app.post("/api/admin/login", async (req, res) => {
+app.post("/api/admin/login", (req, res) => {
   const username = clean(req.body.username, 100);
   const password = String(req.body.password || "");
 
   const correctUsername = process.env.ADMIN_USERNAME;
-  const passwordHash = process.env.ADMIN_PASSWORD_HASH;
+  const correctPassword = process.env.ADMIN_PASSWORD;
 
-  if (!correctUsername || !passwordHash) {
+  if (!correctUsername || !correctPassword) {
     return res.status(503).json({
       error: "إعدادات الإدارة غير مكتملة"
     });
   }
 
-  const validPassword = await bcrypt.compare(password, passwordHash);
-
-  if (username !== correctUsername || !validPassword) {
+  if (
+    username !== correctUsername ||
+    password !== correctPassword
+  ) {
     return res.status(401).json({
       error: "اسم المستخدم أو كلمة المرور غير صحيحة"
     });
@@ -141,14 +141,26 @@ app.post("/api/admin/login", async (req, res) => {
 
   req.session.regenerate(err => {
     if (err) {
-      return res.status(500).json({ error: "تعذر تسجيل الدخول" });
+      return res.status(500).json({
+        error: "تعذر تسجيل الدخول"
+      });
     }
 
     req.session.isAdmin = true;
-    res.json({ success: true });
+
+    req.session.save(err => {
+      if (err) {
+        return res.status(500).json({
+          error: "تعذر حفظ جلسة الدخول"
+        });
+      }
+
+      res.json({ success: true });
+    });
   });
 });
 
+// تسجيل الخروج
 app.post("/api/admin/logout", adminOnly, (req, res) => {
   req.session.destroy(() => {
     res.clearCookie("fahad_admin");
@@ -156,6 +168,7 @@ app.post("/api/admin/logout", adminOnly, (req, res) => {
   });
 });
 
+// التحقق من تسجيل الدخول
 app.get("/api/admin/me", (req, res) => {
   res.json({ loggedIn: !!req.session.isAdmin });
 });
@@ -198,7 +211,11 @@ app.put("/api/admin/settings", adminOnly, (req, res) => {
   });
 
   save();
-  res.json({ success: true, settings: getSettings() });
+
+  res.json({
+    success: true,
+    settings: getSettings()
+  });
 });
 
 // قبول أو رفض الطلب
@@ -206,9 +223,14 @@ app.post("/api/admin/requests/:id/status", adminOnly, async (req, res) => {
   const id = Number(req.params.id);
   const status = req.body.status;
 
-  if (!Number.isInteger(id) || id < 1 ||
-      !["accepted", "rejected"].includes(status)) {
-    return res.status(400).json({ error: "بيانات غير صحيحة" });
+  if (
+    !Number.isInteger(id) ||
+    id < 1 ||
+    !["accepted", "rejected"].includes(status)
+  ) {
+    return res.status(400).json({
+      error: "بيانات غير صحيحة"
+    });
   }
 
   const request = db.prepare(
@@ -216,11 +238,15 @@ app.post("/api/admin/requests/:id/status", adminOnly, async (req, res) => {
   ).get(id);
 
   if (!request) {
-    return res.status(404).json({ error: "الطلب غير موجود" });
+    return res.status(404).json({
+      error: "الطلب غير موجود"
+    });
   }
 
   if (request.status !== "pending") {
-    return res.status(409).json({ error: "تمت معالجة هذا الطلب مسبقاً" });
+    return res.status(409).json({
+      error: "تمت معالجة هذا الطلب مسبقاً"
+    });
   }
 
   db.prepare(
@@ -292,11 +318,16 @@ app.delete("/api/admin/requests/:id", adminOnly, (req, res) => {
     "DELETE FROM requests WHERE id = ?"
   ).run(Number(req.params.id));
 
-  res.json({ success: result.changes > 0 });
+  res.json({
+    success: result.changes > 0
+  });
 });
 
+// الصفحة الرئيسية
 app.get("*path", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  res.sendFile(
+    path.join(__dirname, "public", "index.html")
+  );
 });
 
 app.listen(PORT, "0.0.0.0", () => {
