@@ -13,6 +13,9 @@ const PORT = process.env.PORT || 10000;
 const DATA_DIR = process.env.DATA_DIR || "./data";
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
+// إعداد الثقة بالـ Proxy في Render
+app.set("trust proxy", 1);
+
 const db = new Database(path.join(DATA_DIR, "fahad.sqlite"));
 db.pragma("journal_mode = WAL");
 
@@ -52,6 +55,7 @@ app.use(helmet({
 app.use(express.json({ limit: "20kb" }));
 app.use(express.urlencoded({ extended: false }));
 
+// إعداد جلسات الإدارة
 app.use(session({
   store: new SQLiteStore({
     db: "sessions.sqlite",
@@ -62,6 +66,7 @@ app.use(session({
   secret: process.env.SESSION_SECRET || "CHANGE_THIS_SECRET_BEFORE_DEPLOYING",
   resave: false,
   saveUninitialized: false,
+  proxy: true,
   cookie: {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -90,6 +95,7 @@ function clean(value, max = 200) {
   return String(value || "").trim().slice(0, max);
 }
 
+// حالة الموقع
 app.get("/api/status", (req, res) => {
   res.json({ ok: true, site: "فهد المحيش" });
 });
@@ -168,12 +174,12 @@ app.post("/api/admin/logout", adminOnly, (req, res) => {
   });
 });
 
-// التحقق من تسجيل الدخول
+// التحقق من جلسة الإدارة
 app.get("/api/admin/me", (req, res) => {
   res.json({ loggedIn: !!req.session.isAdmin });
 });
 
-// عرض الطلبات
+// عرض الطلبات والأرقام
 app.get("/api/admin/requests", adminOnly, (req, res) => {
   const requests = db.prepare(
     "SELECT * FROM requests ORDER BY id DESC"
@@ -182,12 +188,12 @@ app.get("/api/admin/requests", adminOnly, (req, res) => {
   res.json(requests);
 });
 
-// عرض معلومات الإدارة
+// عرض إعدادات الإدارة
 app.get("/api/admin/settings", adminOnly, (req, res) => {
   res.json(getSettings());
 });
 
-// تعديل المعلومات
+// تعديل إعدادات الإدارة
 app.put("/api/admin/settings", adminOnly, (req, res) => {
   const allowed = [
     "owner_phone",
@@ -330,6 +336,7 @@ app.get("*path", (req, res) => {
   );
 });
 
+// تشغيل السيرفر
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Fahad Almuhaysh running on port ${PORT}`);
 });
